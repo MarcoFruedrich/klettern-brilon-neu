@@ -588,8 +588,8 @@ function renderDemoAdministration(){
     .replace(/<(?:iframe|object|embed|base)\b[^>]*>/gi,'')
     .replace(/<meta\b[^>]*http-equiv[^>]*>/gi,'')
     .replace(/\s(?:on[a-z]+|srcdoc|formaction)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi,'')
-    .replace(/<form\b([^>]*)>/gi,'<form$1 action="/demo-verwaltung" method="post">')
     .replace(/\s(?:action|method|target|enctype)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi,'')
+    .replace(/<form\b([^>]*)>/gi,'<form$1 action="/demo-verwaltung" method="post">')
     .replace(/<a\b([^>]*?)\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))([^>]*)>/gi,(all,before,dq,sq,bare,after)=>{
       const href=dq??sq??bare;
       if(/^#[a-zA-Z0-9_-]+$/.test(href))return '<a '+before+'href="'+href+'"'+after+'>';
@@ -598,7 +598,7 @@ function renderDemoAdministration(){
     })
     .replace(/<div id="workspace"\s+hidden>/,'<div id="workspace">')
     .replace(/<section id="demo-readonly-banner"([^>]*?)\s+hidden\b/,'<section id="demo-readonly-banner"$1')
-    .replace(/<p>Du siehst den aktuellen Verwaltungsstand\.[\s\S]*?<\/p>/,'<p>Aktuelle Original-Menüs und Masken, ausschließlich fiktive Daten. Speichern, Nachrichten, Exporte und echte Verwaltungsdaten sind gesperrt.</p>')
+    .replace(/<p>Du siehst den aktuellen Verwaltungsstand\.[\s\S]*?<\/p>/,'<p>Aktuelle Original-Menüs und Masken, ausschließlich fiktive Daten. Eingaben werden nur lokal simuliert. Nachrichten, Exporte und echte Verwaltungsdaten sind gesperrt.</p>')
     .replace(/<form id="login"[\s\S]*?<\/form>/i,'')
     .replace(/<div class="demo-form-mask"><fieldset disabled>\s*<label>Benutzername[\s\S]*?<\/fieldset><\/div>/i,'')
     .replace(/<nav id="admin-subnavigation"([^>]*?)\s+hidden\b/,'<nav id="admin-subnavigation"$1')
