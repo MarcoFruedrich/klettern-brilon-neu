@@ -519,11 +519,66 @@ const spontangruppenApi=createSpontanGruppenApi({pool,admin,staffSession:pruefun
 const marketingCampaignApi=createMarketingCampaignApi({pool,admin,reply,body});
 const wissensportalApi=createWissensportalApi({pool,admin,staffSession:pruefungApi.staffSession,reply,body,sameOriginMutation});
 const socialLinksApi=createSocialLinksApi({pool,admin,reply,body});
+
+/* Isolierter Partner-Demozugang: keine Admin-Sitzung, keine Live-Daten. */
+const demoCookie='brilon_demo';
+const demoCookieOptions='HttpOnly; Secure; SameSite=Strict; Path=/demo-verwaltung';
+function demoConfigured(){
+  return typeof process.env.DEMO_PASSWORD==='string' && /^[A-Za-z0-9]{8}$/.test(process.env.DEMO_PASSWORD)
+    && typeof process.env.DEMO_SESSION_SECRET==='string' && /^[a-f0-9]{64}$/.test(process.env.DEMO_SESSION_SECRET);
+}
+function demoSignature(value){return crypto.createHmac('sha256',process.env.DEMO_SESSION_SECRET).update(value).digest('hex');}
+function demoEqual(a,b){
+  const x=Buffer.from(String(a)),y=Buffer.from(String(b));
+  return x.length===y.length && crypto.timingSafeEqual(x,y);
+}
+function demoSession(req){
+  if(!demoConfigured())return false;
+  const token=(req.headers.cookie||'').match(/(?:^|;\s*)brilon_demo=(\d{13}\.[a-f0-9]{32}\.[a-f0-9]{64})(?:;|$)/)?.[1];
+  if(!token)return false;
+  const [exp,nonce,sig]=token.split('.');
+  return Number(exp)>Date.now()&&demoEqual(sig,demoSignature(exp+'.'+nonce));
+}
+function demoLogin(req,res,d,ip){
+  if(!limit('isolated-demo-login:'+ip,8,600000))return reply(res,429,{error:'Zu viele Anmeldeversuche.'});
+  if(!demoConfigured()||!demoEqual(d.password||'',process.env.DEMO_PASSWORD))
+    return reply(res,401,{error:'Zugangsdaten nicht korrekt.'});
+  const value=(Date.now()+28800000)+'.'+crypto.randomBytes(16).toString('hex');
+  return reply(res,200,{success:true,readOnly:true,redirect:'/demo-verwaltung'},{
+    'Set-Cookie':[demoCookie+'='+value+'.'+demoSignature(value)+'; '+demoCookieOptions+'; Max-Age=28800',
+      cookieName+'=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0']
+  });
+}
+const demoPage=`<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Klettern &amp; Abenteuer – Demo-Verwaltung</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5ef;color:#173f34;font:16px system-ui,sans-serif}header{background:#173f34;color:white;padding:22px max(5vw,16px)}main{max-width:1100px;margin:auto;padding:20px}h1{font-size:clamp(1.4rem,4vw,2rem)}h2{font-size:1.2rem}nav{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}a{color:#245c43}header a{color:white}section{background:white;border:1px solid #d5dfd3;border-radius:12px;margin:16px 0;padding:18px;overflow:auto}.notice{background:#e3eedf;border-left:5px solid #578345;padding:16px;border-radius:8px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}.cards div{background:#eef3eb;border-radius:8px;padding:14px}.cards strong{display:block;font-size:1.6rem}table{border-collapse:collapse;width:100%;min-width:480px}th,td{text-align:left;padding:10px;border-bottom:1px solid #e1e7df}button{font:inherit;background:#245c43;color:white;padding:9px 16px;border:0;border-radius:6px}form{margin:12px 0}.small{font-size:.88rem;color:#4a6757}</style></head><body><header><h1>Klettern &amp; Abenteuer – Verwaltung</h1><span>Netzwerkpartner · Demo</span></header><main>
+<div class="notice"><strong>Nur Lesezugriff · ausschließlich erfundene Beispieldaten</strong><p>Diese Ansicht zeigt ausgewählte Funktionen der Verwaltung. Keine echten Kunden-, Mitarbeiter- oder Zahlungsdaten. Änderungen, Exporte und E-Mail-Versand sind nicht möglich.</p></div>
+<nav aria-label="Demo-Navigation"><a href="#uebersicht">Übersicht</a><a href="#buchungen">Buchungen</a><a href="#kunden">Kunden</a><a href="#programme">Programme</a><a href="#kalender">Kalender</a><a href="#zahlungen">Zahlungen</a><a href="#personal">Personal</a></nav>
+<section id="uebersicht"><h2>Übersicht</h2><div class="cards"><div><strong>3</strong>Beispielbuchungen</div><div><strong>2</strong>Bestätigt</div><div><strong>1</strong>Offene Anfrage</div><div><strong>720 €</strong>Beispielumsatz</div></div></section>
+<section id="buchungen"><h2>Buchungen</h2><table><thead><tr><th>Referenz</th><th>Demo-Kunde</th><th>Programm</th><th>Teilnehmende</th><th>Status</th></tr></thead><tbody><tr><td>DEMO-001</td><td>Familie Muster</td><td>Kindergeburtstag</td><td>10</td><td>Bestätigt</td></tr><tr><td>DEMO-002</td><td>Beispielschule</td><td>Klettern</td><td>20</td><td>Offen</td></tr><tr><td>DEMO-003</td><td>Demo-Verein</td><td>GPS-Abenteuer</td><td>15</td><td>Bestätigt</td></tr></tbody></table></section>
+<section id="kunden"><h2>Demo-Kundendaten</h2><table><thead><tr><th>Name</th><th>E-Mail (fiktiv)</th><th>Kundengruppe</th></tr></thead><tbody><tr><td>Familie Muster</td><td>familie@example.invalid</td><td>Familien</td></tr><tr><td>Beispielschule</td><td>schule@example.invalid</td><td>Schulen</td></tr><tr><td>Demo-Verein</td><td>verein@example.invalid</td><td>Vereine</td></tr></tbody></table></section>
+<section id="programme"><h2>Programme und Standorte</h2><table><thead><tr><th>Programm</th><th>Demo-Standort</th><th>Beispielpreis</th></tr></thead><tbody><tr><td>Kindergeburtstag</td><td>Brilon</td><td>180 €</td></tr><tr><td>Klettern</td><td>Brilon</td><td>300 €</td></tr><tr><td>GPS-Abenteuer</td><td>Rüthen</td><td>240 €</td></tr></tbody></table></section>
+<section id="kalender"><h2>Beispielkalender</h2><table><thead><tr><th>Datum</th><th>Uhrzeit</th><th>Termin</th></tr></thead><tbody><tr><td>12.12.2026</td><td>14:00</td><td>Kindergeburtstag</td></tr><tr><td>15.12.2026</td><td>10:00</td><td>Kletteranfrage</td></tr><tr><td>19.12.2026</td><td>11:00</td><td>GPS-Abenteuer</td></tr></tbody></table></section>
+<section id="zahlungen"><h2>Zahlungsübersicht</h2><table><thead><tr><th>Referenz</th><th>Betrag</th><th>Bezahlt</th><th>Offen</th></tr></thead><tbody><tr><td>DEMO-001</td><td>180 €</td><td>180 €</td><td>0 €</td></tr><tr><td>DEMO-002</td><td>300 €</td><td>0 €</td><td>300 €</td></tr><tr><td>DEMO-003</td><td>240 €</td><td>120 €</td><td>120 €</td></tr></tbody></table></section>
+<section id="personal"><h2>Beispiel-Einsatzplanung</h2><table><thead><tr><th>Demo-Mitarbeitende</th><th>Zuordnung</th></tr></thead><tbody><tr><td>Teammitglied A</td><td>Kindergeburtstag</td></tr><tr><td>Teammitglied B</td><td>GPS-Abenteuer</td></tr></tbody></table></section>
+<form method="post" action="/demo-verwaltung/abmelden"><button>Demo abmelden</button></form><p class="small">Alle Beträge und Einträge sind rein illustrativ.</p></main></body></html>`;
+
 async function main(req,res){
   const u=new URL(req.url,'http://localhost'),
         route=decodeURIComponent(u.pathname),
         ip=req.socket.remoteAddress||'unknown';
   try{
+    if(route==='/demo-verwaltung'){
+      if(req.method!=='GET'&&req.method!=='HEAD')return reply(res,405,{error:'Nur Lesezugriff.'});
+      if(!demoSession(req)){res.writeHead(303,{'Location':'/admin.html','Cache-Control':'no-store'});return res.end();}
+      res.writeHead(200,{...securityHeaders,'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"});
+      return res.end(req.method==='HEAD'?undefined:demoPage);
+    }
+    if(route==='/demo-verwaltung/abmelden'){
+      if(req.method!=='POST')return reply(res,405,{error:'Methode nicht erlaubt.'});
+      if(!sameOriginMutation(req))return reply(res,403,{error:'Anfrage abgelehnt.'});
+      res.writeHead(303,{'Location':'/admin.html','Cache-Control':'no-store','Set-Cookie':demoCookie+'=; '+demoCookieOptions+'; Max-Age=0'});
+      return res.end();
+    }
     if(await socialLinksApi(req,res,route))return;
     if(route==='/api/empfehlung/bestaetigen'&&req.method==='GET'){
       const token=String(u.searchParams.get('token')||'');
@@ -1569,6 +1624,7 @@ Promise.allSettled(benachrichtigungen).then(ergebnisse => {
       const d=await body(req),
             username=process.env.ADMIN_USER,
             password=process.env.ADMIN_PASSWORD;
+      if(d.username==='demo'&&username!=='demo')return demoLogin(req,res,d,ip);
       if(!username||!password)
         return reply(res,503,{error:'Admin-Zugang nicht eingerichtet.'});
       const a=Buffer.from(String(d.username||'')),
