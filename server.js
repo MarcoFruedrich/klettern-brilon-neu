@@ -549,19 +549,71 @@ function demoLogin(req,res,d,ip){
       cookieName+'=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0']
   });
 }
-const demoPage=`<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Klettern &amp; Abenteuer – Demo-Verwaltung</title><style>
-*{box-sizing:border-box}body{margin:0;background:#f3f5ef;color:#173f34;font:16px system-ui,sans-serif}header{background:#173f34;color:white;padding:22px max(5vw,16px)}main{max-width:1100px;margin:auto;padding:20px}h1{font-size:clamp(1.4rem,4vw,2rem)}h2{font-size:1.2rem}nav{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}a{color:#245c43}header a{color:white}section{background:white;border:1px solid #d5dfd3;border-radius:12px;margin:16px 0;padding:18px;overflow:auto}.notice{background:#e3eedf;border-left:5px solid #578345;padding:16px;border-radius:8px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}.cards div{background:#eef3eb;border-radius:8px;padding:14px}.cards strong{display:block;font-size:1.6rem}table{border-collapse:collapse;width:100%;min-width:480px}th,td{text-align:left;padding:10px;border-bottom:1px solid #e1e7df}button{font:inherit;background:#245c43;color:white;padding:9px 16px;border:0;border-radius:6px}form{margin:12px 0}.small{font-size:.88rem;color:#4a6757}</style></head><body><header><h1>Klettern &amp; Abenteuer – Verwaltung</h1><span>Netzwerkpartner · Demo</span></header><main>
-<div class="notice"><strong>Nur Lesezugriff · ausschließlich erfundene Beispieldaten</strong><p>Diese Ansicht zeigt ausgewählte Funktionen der Verwaltung. Keine echten Kunden-, Mitarbeiter- oder Zahlungsdaten. Änderungen, Exporte und E-Mail-Versand sind nicht möglich.</p></div>
-<nav aria-label="Demo-Navigation"><a href="#uebersicht">Übersicht</a><a href="#buchungen">Buchungen</a><a href="#kunden">Kunden</a><a href="#programme">Programme</a><a href="#kalender">Kalender</a><a href="#zahlungen">Zahlungen</a><a href="#personal">Personal</a></nav>
-<section id="uebersicht"><h2>Übersicht</h2><div class="cards"><div><strong>3</strong>Beispielbuchungen</div><div><strong>2</strong>Bestätigt</div><div><strong>1</strong>Offene Anfrage</div><div><strong>720 €</strong>Beispielumsatz</div></div></section>
-<section id="buchungen"><h2>Buchungen</h2><table><thead><tr><th>Referenz</th><th>Demo-Kunde</th><th>Programm</th><th>Teilnehmende</th><th>Status</th></tr></thead><tbody><tr><td>DEMO-001</td><td>Familie Muster</td><td>Kindergeburtstag</td><td>10</td><td>Bestätigt</td></tr><tr><td>DEMO-002</td><td>Beispielschule</td><td>Klettern</td><td>20</td><td>Offen</td></tr><tr><td>DEMO-003</td><td>Demo-Verein</td><td>GPS-Abenteuer</td><td>15</td><td>Bestätigt</td></tr></tbody></table></section>
-<section id="kunden"><h2>Demo-Kundendaten</h2><table><thead><tr><th>Name</th><th>E-Mail (fiktiv)</th><th>Kundengruppe</th></tr></thead><tbody><tr><td>Familie Muster</td><td>familie@example.invalid</td><td>Familien</td></tr><tr><td>Beispielschule</td><td>schule@example.invalid</td><td>Schulen</td></tr><tr><td>Demo-Verein</td><td>verein@example.invalid</td><td>Vereine</td></tr></tbody></table></section>
-<section id="programme"><h2>Programme und Standorte</h2><table><thead><tr><th>Programm</th><th>Demo-Standort</th><th>Beispielpreis</th></tr></thead><tbody><tr><td>Kindergeburtstag</td><td>Brilon</td><td>180 €</td></tr><tr><td>Klettern</td><td>Brilon</td><td>300 €</td></tr><tr><td>GPS-Abenteuer</td><td>Rüthen</td><td>240 €</td></tr></tbody></table></section>
-<section id="kalender"><h2>Beispielkalender</h2><table><thead><tr><th>Datum</th><th>Uhrzeit</th><th>Termin</th></tr></thead><tbody><tr><td>12.12.2026</td><td>14:00</td><td>Kindergeburtstag</td></tr><tr><td>15.12.2026</td><td>10:00</td><td>Kletteranfrage</td></tr><tr><td>19.12.2026</td><td>11:00</td><td>GPS-Abenteuer</td></tr></tbody></table></section>
-<section id="zahlungen"><h2>Zahlungsübersicht</h2><table><thead><tr><th>Referenz</th><th>Betrag</th><th>Bezahlt</th><th>Offen</th></tr></thead><tbody><tr><td>DEMO-001</td><td>180 €</td><td>180 €</td><td>0 €</td></tr><tr><td>DEMO-002</td><td>300 €</td><td>0 €</td><td>300 €</td></tr><tr><td>DEMO-003</td><td>240 €</td><td>120 €</td><td>120 €</td></tr></tbody></table></section>
-<section id="personal"><h2>Beispiel-Einsatzplanung</h2><table><thead><tr><th>Demo-Mitarbeitende</th><th>Zuordnung</th></tr></thead><tbody><tr><td>Teammitglied A</td><td>Kindergeburtstag</td></tr><tr><td>Teammitglied B</td><td>GPS-Abenteuer</td></tr></tbody></table></section>
-<form method="post" action="/demo-verwaltung/abmelden"><button>Demo abmelden</button></form><p class="small">Alle Beträge und Einträge sind rein illustrativ.</p></main></body></html>`;
-
+/* Demo always uses the deployed administration template, never its live scripts or APIs. */
+function renderDemoAdministration(){
+  let html=fs.readFileSync(path.join(ROOT,'admin.html'),'utf8');
+  const examples={
+    'admin-dashboard':'<p>3 Beispielbuchungen · 2 bestätigt · 1 offene Anfrage · 720 € Beispielumsatz</p>',
+    'bookings-section':'<p>DEMO-001 · Familie Muster · Kindergeburtstag · 10 Personen · bestätigt</p><p>DEMO-002 · Beispielschule · Klettern · 20 Personen · offen</p><p>DEMO-003 · Demo-Verein · GPS-Abenteuer · 15 Personen · bestätigt</p>',
+    'payment-overview-section':'<p>DEMO-001: 180 € bezahlt · DEMO-002: 300 € offen · DEMO-003: 120 € bezahlt, 120 € offen</p>',
+    'rechnungen-agb-section':'<p>DEMO-R-001 · Familie Muster · 180 € · Beispielrechnung</p>',
+    'calendar-view':'<p>12.12.2026, 14:00 · Kindergeburtstag · Brilon</p><p>15.12.2026, 10:00 · Kletteranfrage · Brilon</p><p>19.12.2026, 11:00 · GPS-Abenteuer · Rüthen</p>',
+    'angebote-verwaltung':'<p>Kindergeburtstag · 180 € / Gruppe · Klettern · 15 € / Person · GPS-Abenteuer · 16 € / Person</p>',
+    'special-offers-view':'<p>Beispielangebot: Winter-Klettertag · 12 Teilnehmer · 15 € pro Person</p>',
+    'anschlussrabatt-section':'<p>Beispiel: Klettern und GPS-Abenteuer · 10 % Kombinationsrabatt</p>',
+    'spontangruppen-preis-section':'<p>Demo-Standort Brilon · 12 € pro Person</p>',
+    'besuchergruppen-admin-section':'<p>Familien · Schulen · Vereine · Jugendgruppen · Firmen</p>',
+    'standorte-section':'<p>Beispielstandorte: Brilon · Olpe · Rüthen</p>',
+    'mitarbeiter-section':'<p>Demo-Trainer A · Klettern · aktiv; Demo-Trainer B · GPS · aktiv</p>',
+    'mitarbeiter-einladen-section':'<p>trainer@example.invalid · Beispiel-Einladung ausstehend</p>',
+    'netzwerkpartner-section':'<p>Demo-Jugendherberge · Standort Brilon · aktiv</p>',
+    'netzwerkpartner-einladen-section':'<p>partner@example.invalid · Beispiel-Einladung</p>',
+    'mitarbeiterbereiche-admin-section':'<p>Beispielbereiche: Material · Teamhinweise · Standortinformationen</p>',
+    'wissensportal-admin-section':'<p>Beispielartikel: Materialcheck · Programmvorbereitung · Teamkommunikation</p>',
+    'admin-guestbook-section':'<p>DEMO-001 · Gast A · Gast B · Gast C</p>',
+    'gps-verwaltung':'<p>Demo-Tour Waldabenteuer · 5 Beispielstationen</p>',
+    'stationspruefung':'<p>Demo-Station A · Beispielprüfung dokumentiert; Demo-Station B · Nachprüfung vorgesehen (keine reale Sicherheitsfreigabe)</p>',
+    'website-effekte-section':'<p>Beispiele: Herbstblätter · Schneeflocken · Medienbibliothek</p>',
+    'social-media-section':'<p>Beispielbeitrag: Gemeinsam Abenteuer erleben.</p>',
+    'marketing-campaign-section':'<p>Demo-Kampagne: Familien-Winterprogramm · Entwurf</p>',
+    'whatsapp-admin-section':'<p>Beispielnachricht · keine Verbindung zu einem echten Konto</p>',
+    'feedback-admin-section':'<p>Demo-Feedback: Das Beispielprogramm hat Spaß gemacht.</p>',
+    'kundenfeedback-section':'<p>Demo-Kunde · 5/5 Sterne · Beispielbewertung</p>',
+    'admin-faq-section':'<p>Die folgenden Bedienhinweise stammen aus der aktuellen Verwaltungsoberfläche.</p>'
+  };
+  // Strip all executable elements and external navigation; CSP independently prevents execution and network calls.
+  html=html.replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi,'')
+    .replace(/<(?:iframe|object|embed|base)\b[^>]*>[\s\S]*?<\/(?:iframe|object|embed)\s*>/gi,'')
+    .replace(/<(?:iframe|object|embed|base)\b[^>]*>/gi,'')
+    .replace(/<meta\b[^>]*http-equiv[^>]*>/gi,'')
+    .replace(/\s(?:on[a-z]+|srcdoc|formaction)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi,'')
+    .replace(/<form\b([^>]*)>/gi,'<div class="demo-form-mask"><fieldset disabled>')
+    .replace(/<\/form\s*>/gi,'</fieldset></div>')
+    .replace(/<(input|button|select|textarea)\b([^>]*)>/gi,'<$1 disabled $2>')
+    .replace(/<a\b([^>]*?)\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))([^>]*)>/gi,(all,before,dq,sq,bare,after)=>{
+      const href=dq??sq??bare;
+      if(/^#[a-zA-Z0-9_-]+$/.test(href))return '<a '+before+'href="'+href+'"'+after+'>';
+      if(href==='/')return '<a href="/" target="_blank" rel="noopener noreferrer">';
+      return '<a aria-disabled="true" title="Im Demo-Lesemodus nicht ausführbar">';
+    })
+    .replace(/<form\b[^>]*>/gi,'<div>')
+    .replace(/<div id="workspace"\s+hidden>/,'<div id="workspace">')
+    .replace(/<section id="demo-readonly-banner"([^>]*?)\s+hidden\b/,'<section id="demo-readonly-banner"$1')
+    .replace(/<p>Du siehst den aktuellen Verwaltungsstand\.[\s\S]*?<\/p>/,'<p>Aktuelle Original-Menüs und Masken, ausschließlich fiktive Daten. Speichern, Nachrichten, Exporte und echte Verwaltungsdaten sind gesperrt.</p>')
+    .replace(/<form id="login"[\s\S]*?<\/form>/i,'')
+    .replace(/<div class="demo-form-mask"><fieldset disabled>\s*<label>Benutzername[\s\S]*?<\/fieldset><\/div>/i,'')
+    .replace(/<nav id="admin-subnavigation"([^>]*?)\s+hidden\b/,'<nav id="admin-subnavigation"$1')
+    .replace(/(<div\b[^>]*data-subnav-group="[^"]+"[^>]*?)\s+hidden\b/g,'$1')
+    .replace(/(<div id="admin-program-secondary"[^>]*?)\s+hidden\b/,'$1')
+    .replace(/<section\b([^>]*\bid="([^"]+)"[^>]*\bdata-admin-view\b[^>]*)>/gi,(all,attrs,id)=>{
+      const sample=examples[id]||'<p>Dieser neu hinzugekommene Bereich ist sichtbar. Beispieldaten sind noch nicht hinterlegt.</p>';
+      return '<section '+attrs.replace(/\s+hidden\b/g,'')+'><aside class="demo-example"><strong>Demo-Beispieldaten</strong>'+sample+'</aside>';
+    });
+  const styling='<style>.demo-example{border:1px solid #b5c8b5;background:#f0f6ed;padding:12px;margin:12px 0;border-radius:8px}.demo-example p{margin:5px 0}.admin-page .admin-view{display:block!important;scroll-margin-top:16px}.admin-page .admin-subnavigation{display:block!important}.admin-page [data-subnav-group]{display:flex!important;flex-wrap:wrap;gap:8px}.demo-form-mask fieldset{min-width:0}.demo-form-mask :disabled{opacity:.8;cursor:not-allowed}.demo-login-hint,#login-status,#logout,#demo-feedback-form{display:none!important}.demo-exit{display:block;margin:12px 0}.demo-exit button{cursor:pointer}.admin-page .admin-view:target{outline:2px solid #548a58}</style>';
+  html=html.replace('</head>',styling+'</head>');
+  html=html.replace('<div id="workspace">','<div id="workspace"><form class="demo-exit" method="post" action="/demo-verwaltung/abmelden"><button type="submit" class="btn secondary">Demo abmelden</button></form><p><strong>Lesedemo – aktueller veröffentlichter Verwaltungsstand.</strong> Alle Bereiche sind über die Menüs erreichbar. Formulare sind reine Ansicht.</p>');
+  return html;
+}
 async function main(req,res){
   const u=new URL(req.url,'http://localhost'),
         route=decodeURIComponent(u.pathname),
@@ -570,8 +622,8 @@ async function main(req,res){
     if(route==='/demo-verwaltung'){
       if(req.method!=='GET'&&req.method!=='HEAD')return reply(res,405,{error:'Nur Lesezugriff.'});
       if(!demoSession(req)){res.writeHead(303,{'Location':'/admin.html','Cache-Control':'no-store'});return res.end();}
-      res.writeHead(200,{...securityHeaders,'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"});
-      return res.end(req.method==='HEAD'?undefined:demoPage);
+      res.writeHead(200,{...securityHeaders,'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':"default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; script-src 'none'; connect-src 'none'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"});
+      return res.end(req.method==='HEAD'?undefined:renderDemoAdministration());
     }
     if(route==='/demo-verwaltung/abmelden'){
       if(req.method!=='POST')return reply(res,405,{error:'Methode nicht erlaubt.'});
