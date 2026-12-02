@@ -1545,6 +1545,7 @@ login.onsubmit = async e => {
     });
 
     document.getElementById('password').value = '';
+    if(demoReadOnly){location.assign('/demo-verwaltung');return;}
     status.textContent = '';
     history.replaceState(null,'','#admin-dashboard');
     refresh();
